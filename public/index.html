@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <title>SCP • PWA</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="logo">SCP</div>
+      <div>
+        <h1 id="appName">SCP Local Test</h1>
+        <div class="sub" id="appSub">PWA + Admin + CRM + Retail + Project</div>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span class="status-pill" id="netStatus">...</span>
+      <span class="status-pill">Черга офлайн: <strong id="queueCount">0</strong></span>
+      <span class="status-pill" id="swStatus">Service Worker: ...</span>
+      <a class="btn ghost" href="/admin.html">Адмін-панель</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="row">
+      <section class="card grid-8">
+        <h2>Типовий PWA-сайт послуг (демо)</h2>
+        <div class="muted">Працює offline для перегляду кешованих сторінок і зберігає заявки в локальну чергу до відновлення інтернету.</div>
+        <div class="quick-links" style="margin-top:10px">
+          <a href="#services">Послуги</a>
+          <a href="#lead">Заявка / запис</a>
+          <a href="/admin.html">Відкрити Адмінку</a>
+        </div>
+        <div class="sep"></div>
+        <div class="top-actions">
+          <button class="btn primary" id="btnRefreshOnline">Оновити online</button>
+          <button class="btn" id="btnSaveDraft">Зберегти чернетку</button>
+          <button class="btn ghost" id="btnClearDraft">Очистити форму</button>
+        </div>
+        <div class="muted" style="margin-top:8px" id="draftInfo">Чернетка ще не збережена</div>
+      </section>
+
+      <section class="card grid-4">
+        <h3>Що входить в MVP SCP</h3>
+        <div class="list">
+          <div class="item"><span class="badge new">PWA</span> Сайт + offline кеш + черга заявок</div>
+          <div class="item"><span class="badge ok">Admin</span> Керування сутностями та налаштуваннями</div>
+          <div class="item"><span class="badge">CRM</span> Ліди, клієнти, задачі</div>
+          <div class="item"><span class="badge">Retail</span> Товари, продажі, залишки</div>
+          <div class="item"><span class="badge">Project</span> Проєкти і задачі</div>
+        </div>
+      </section>
+
+      <section class="card grid-6" id="services">
+        <h3>Послуги</h3>
+        <div id="servicesList" class="list"></div>
+      </section>
+
+      <section class="card grid-6" id="lead">
+        <h3>Заявка / Запис</h3>
+        <form id="leadForm" class="form-grid">
+          <div class="col-6">
+            <label for="leadName">Ім’я *</label>
+            <input id="leadName" name="name" type="text" placeholder="Ваше ім'я" required />
+          </div>
+          <div class="col-6">
+            <label for="leadPhone">Телефон *</label>
+            <input id="leadPhone" name="phone" type="tel" placeholder="+380..." required />
+          </div>
+          <div class="col-12">
+            <label for="leadServiceId">Послуга</label>
+            <select id="leadServiceId" name="serviceId"></select>
+          </div>
+          <div class="col-12">
+            <label for="leadNote">Коментар</label>
+            <textarea id="leadNote" name="note" placeholder="Опишіть коротко ваш запит"></textarea>
+          </div>
+          <div class="col-12 top-actions">
+            <button class="btn success" type="submit">Надіслати заявку</button>
+            <button class="btn" type="button" onclick="location.href='/admin.html'">Перейти в Адмінку</button>
+          </div>
+        </form>
+        <div class="muted" style="margin-top:10px">Якщо інтернету немає — заявка буде збережена локально і відправиться пізніше.</div>
+      </section>
+
+      <section class="card grid-12">
+        <h3>Тестування offline (коротко)</h3>
+        <div class="list">
+          <div class="item">1) Відкрийте сайт, дочекайтесь завантаження послуг.</div>
+          <div class="item">2) Вимкніть інтернет (або в DevTools → Network → Offline).</div>
+          <div class="item">3) Перезавантажте сторінку — побачите кешовану версію.</div>
+          <div class="item">4) Заповніть заявку — вона піде в <strong>чергу офлайн</strong>.</div>
+          <div class="item">5) Увімкніть інтернет — черга синхронізується автоматично.</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="footer-note">© <span id="yearNow"></span> SCP Local Test • Базовий шаблон для сфери послуг</div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/pwa.js"></script>
+</body>
+</html>

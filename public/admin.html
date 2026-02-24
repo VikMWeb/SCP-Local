@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>SCP • Admin</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="logo">ADM</div>
+      <div>
+        <h1 id="adminAppName">SCP Admin</h1>
+        <div class="sub" id="adminSub">PWA + CRM + Retail + Project</div>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span class="status-pill">Статус: <strong id="healthStatus">...</strong></span>
+      <span class="status-pill">Оновлено: <strong id="lastRefresh">...</strong></span>
+      <a class="btn ghost" href="/">PWA сайт</a>
+      <button class="btn" id="btnReload">Оновити</button>
+      <button class="btn warn" id="btnResetDemo">Скинути демо</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="loadingState" class="alert">Завантаження даних адмін-панелі...</div>
+
+    <div class="row" style="margin-top:12px">
+      <div class="card grid-3 kpi"><div class="lbl">Послуги</div><div class="val" id="kpiServices">0</div></div>
+      <div class="card grid-3 kpi"><div class="lbl">Ліди</div><div class="val" id="kpiLeads">0</div></div>
+      <div class="card grid-3 kpi"><div class="lbl">Клієнти</div><div class="val" id="kpiClients">0</div></div>
+      <div class="card grid-3 kpi"><div class="lbl">Виручка (демо)</div><div class="val" id="kpiRevenue">0 ₴</div></div>
+      <div class="card grid-6 kpi"><div class="lbl">Товари</div><div class="val" id="kpiProducts">0</div></div>
+      <div class="card grid-6 kpi"><div class="lbl">Проєкти</div><div class="val" id="kpiProjects">0</div></div>
+    </div>
+
+    <section class="card grid-12" style="margin-top:12px">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-services">Послуги</button>
+        <button class="tab-btn" data-tab="tab-crm">CRM</button>
+        <button class="tab-btn" data-tab="tab-retail">Retail</button>
+        <button class="tab-btn" data-tab="tab-project">Project</button>
+        <button class="tab-btn" data-tab="tab-booking">Записи</button>
+        <button class="tab-btn" data-tab="tab-settings">Налаштування</button>
+        <button class="tab-btn" data-tab="tab-system">System / Log</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-services">
+        <div class="row">
+          <div class="card grid-4">
+            <h3>Додати послугу</h3>
+            <form id="formService" class="form-grid">
+              <div class="col-12"><label>Назва</label><input name="title" required /></div>
+              <div class="col-6"><label>Категорія</label><input name="category" value="Основні" /></div>
+              <div class="col-6"><label>Ціна, ₴</label><input name="price" type="number" min="0" step="1" value="0" /></div>
+              <div class="col-6"><label>Тривалість, хв</label><input name="durationMin" type="number" min="0" step="1" value="60" /></div>
+              <div class="col-6"><label>Активна</label><input name="active" type="checkbox" checked /></div>
+              <div class="col-12"><label>Опис</label><textarea name="description"></textarea></div>
+              <div class="col-12"><button class="btn success" type="submit">Додати</button></div>
+            </form>
+          </div>
+          <div class="grid-8">
+            <h3>Список послуг</h3>
+            <div id="tableServices"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-crm">
+        <div class="row">
+          <div class="card grid-4">
+            <h3>Додати лід</h3>
+            <form id="formLead" class="form-grid">
+              <div class="col-12"><label>Ім’я</label><input name="name" required /></div>
+              <div class="col-12"><label>Телефон</label><input name="phone" required /></div>
+              <div class="col-6"><label>Джерело</label><input name="source" value="Manual" /></div>
+              <div class="col-6"><label>Статус</label><select name="status"><option>new</option><option>in_progress</option><option>won</option><option>lost</option></select></div>
+              <div class="col-12"><label>Послуга</label><select name="serviceId" id="leadServiceIdAdmin"></select></div>
+              <div class="col-12"><label>Нотатка</label><textarea name="note"></textarea></div>
+              <div class="col-12"><button class="btn success" type="submit">Додати лід</button></div>
+            </form>
+
+            <div class="sep"></div>
+            <h3>Додати клієнта</h3>
+            <form id="formClient" class="form-grid">
+              <div class="col-12"><label>Ім’я / компанія</label><input name="name" required /></div>
+              <div class="col-6"><label>Телефон</label><input name="phone" /></div>
+              <div class="col-6"><label>Email</label><input name="email" type="email" /></div>
+              <div class="col-12"><label>Теги (через кому)</label><input name="tags" placeholder="VIP, B2B" /></div>
+              <div class="col-12"><label>Сума покупок</label><input name="totalSpent" type="number" min="0" step="1" value="0" /></div>
+              <div class="col-12"><button class="btn success" type="submit">Додати клієнта</button></div>
+            </form>
+
+            <div class="sep"></div>
+            <h3>CRM задача</h3>
+            <form id="formCrmTask" class="form-grid">
+              <div class="col-12"><label>Назва</label><input name="title" required /></div>
+              <div class="col-6"><label>Дедлайн</label><input name="dueDate" type="date" /></div>
+              <div class="col-6"><label>Статус</label><select name="status"><option>todo</option><option>doing</option><option>done</option></select></div>
+              <div class="col-12"><label>Відповідальний</label><input name="assignee" /></div>
+              <div class="col-12"><button class="btn success" type="submit">Додати задачу</button></div>
+            </form>
+          </div>
+          <div class="grid-8">
+            <h3>Ліди</h3><div id="tableLeads"></div>
+            <div class="sep"></div>
+            <h3>Клієнти</h3><div id="tableClients"></div>
+            <div class="sep"></div>
+            <h3>CRM задачі</h3><div id="tableCrmTasks"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-retail">
+        <div class="row">
+          <div class="card grid-4">
+            <h3>Товар</h3>
+            <form id="formProduct" class="form-grid">
+              <div class="col-6"><label>SKU</label><input name="sku" /></div>
+              <div class="col-6"><label>Активний</label><input type="checkbox" name="active" checked /></div>
+              <div class="col-12"><label>Назва</label><input name="title" required /></div>
+              <div class="col-6"><label>Ціна</label><input name="price" type="number" min="0" step="1" value="0" /></div>
+              <div class="col-6"><label>Залишок</label><input name="stock" type="number" min="0" step="1" value="0" /></div>
+              <div class="col-12"><button class="btn success" type="submit">Додати товар</button></div>
+            </form>
+            <div class="sep"></div>
+            <h3>Швидкий продаж</h3>
+            <form id="formSale" class="form-grid">
+              <div class="col-12"><label>Клієнт</label><input name="clientName" required /></div>
+              <div class="col-12"><label>Товар</label><select name="productId" id="saleProductId"></select></div>
+              <div class="col-12"><label>Кількість</label><input name="qty" type="number" min="1" step="1" value="1" /></div>
+              <div class="col-12"><button class="btn success" type="submit">Продати</button></div>
+            </form>
+          </div>
+          <div class="grid-8">
+            <h3>Товари / склад</h3><div id="tableProducts"></div>
+            <div class="sep"></div>
+            <h3>Продажі</h3><div id="tableSales"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-project">
+        <div class="row">
+          <div class="card grid-4">
+            <h3>Проєкт</h3>
+            <form id="formProject" class="form-grid">
+              <div class="col-12"><label>Назва проєкту</label><input name="title" required /></div>
+              <div class="col-12"><label>Клієнт</label><input name="clientName" /></div>
+              <div class="col-6"><label>Статус</label><select name="status"><option>active</option><option>paused</option><option>done</option></select></div>
+              <div class="col-6"><label>Дедлайн</label><input type="date" name="dueDate" /></div>
+              <div class="col-12"><label>Прогрес %</label><input type="number" name="progress" min="0" max="100" value="0" /></div>
+              <div class="col-12"><button class="btn success" type="submit">Додати проєкт</button></div>
+            </form>
+            <div class="sep"></div>
+            <h3>Задача проєкту</h3>
+            <form id="formProjectTask" class="form-grid">
+              <div class="col-12"><label>Проєкт</label><select name="projectId" id="projectTaskProjectId"></select></div>
+              <div class="col-12"><label>Назва</label><input name="title" required /></div>
+              <div class="col-6"><label>Статус</label><select name="status"><option>todo</option><option>doing</option><option>done</option></select></div>
+              <div class="col-6"><label>Відповідальний</label><input name="assignee" /></div>
+              <div class="col-12"><button class="btn success" type="submit">Додати задачу</button></div>
+            </form>
+          </div>
+          <div class="grid-8">
+            <h3>Проєкти</h3><div id="tableProjects"></div>
+            <div class="sep"></div>
+            <h3>Задачі проєктів</h3><div id="tableProjectTasks"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-booking">
+        <div class="row">
+          <div class="card grid-4">
+            <h3>Запис клієнта</h3>
+            <form id="formAppointment" class="form-grid">
+              <div class="col-12"><label>Клієнт</label><input name="clientName" required /></div>
+              <div class="col-12"><label>Послуга</label><select name="serviceId" id="apptServiceId"></select></div>
+              <div class="col-6"><label>Дата</label><input type="date" name="date" /></div>
+              <div class="col-6"><label>Час</label><input type="time" name="time" /></div>
+              <div class="col-12"><label>Статус</label><select name="status"><option>booked</option><option>done</option><option>canceled</option></select></div>
+              <div class="col-12"><button class="btn success" type="submit">Створити запис</button></div>
+            </form>
+          </div>
+          <div class="grid-8">
+            <h3>Календар записів (табличний список)</h3>
+            <div id="tableAppointments"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-settings">
+        <div class="row">
+          <div class="card grid-6">
+            <h3>Бренд / назва системи</h3>
+            <form id="formMeta" class="form-grid">
+              <div class="col-12"><label>Назва PWA / системи</label><input id="metaAppName" name="appName" required /></div>
+              <div class="col-12"><label>Організація</label><input id="metaOrg" name="organization" /></div>
+              <div class="col-12"><label>Колір бренду</label><input id="metaColor" name="brandColor" type="color" value="#2563eb" /></div>
+              <div class="col-12"><button class="btn success" type="submit">Зберегти</button></div>
+            </form>
+          </div>
+          <div class="card grid-6">
+            <h3>Підказка по адаптації під нішу</h3>
+            <div class="list">
+              <div class="item">Перейменуйте послуги під свою сферу (масаж, юрист, сервіс, клінінг тощо).</div>
+              <div class="item">Додавайте свої статуси (через доопрацювання select-списків у UI).</div>
+              <div class="item">Розширюйте форми: custom fields у наступній версії (SCP v2).</div>
+              <div class="item">Пізніше можна перейти з JSON на PostgreSQL без зміни концепції модулів.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-system">
+        <h3>Журнал синхронізації / системні записи</h3>
+        <div id="tableOfflineLog"></div>
+        <div class="sep"></div>
+        <div class="muted">Це демо-MVP для локального тесту на Windows 10. Дані зберігаються у файлі <code>data/db.json</code>.</div>
+      </div>
+    </section>
+
+    <div class="footer-note">© <span id="yearNow"></span> SCP Admin • Local Test MVP</div>
+  </main>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

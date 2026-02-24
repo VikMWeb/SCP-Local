@@ -1,0 +1,13 @@
+{
+  "name": "scp-local-test",
+  "version": "0.1.0",
+  "description": "SCP MVP local test: PWA + Admin + CRM + Retail + Project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
